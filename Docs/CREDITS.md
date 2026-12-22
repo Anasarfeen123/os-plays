@@ -19,6 +19,7 @@
 | Memory Management scenario (warehouse, pallets, boxes, narration) | GRIDLOCK team (imported project "MemoryManagement") | Project-owned | Scenario 03 |
 | Animated VR hands (`l_hand_skeletal_lowres`, `r_hand_…` and their poses) | Meta (Oculus Integration sample hands), via the Memory Management project | Oculus SDK License | Hands on the controllers in every scene |
 | OS Plays logo (`Assets/UI/Brand`) | Provided by the project owner | Project-owned | App icon, splash, menu, hub monitor |
+| Saira font (`Website/saira.woff2`) | Omnibus-Type | SIL OFL 1.1 | The website |
 | TextMesh Pro essentials (Liberation Sans) | Unity / Liberation fonts | SIL OFL 1.1 | All text |
 
 The license files sit next to each Kenney kit under `Assets/ThirdParty/Kenney/` and `Assets/Audio/Kenney/`.

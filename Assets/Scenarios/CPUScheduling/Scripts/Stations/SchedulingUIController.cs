@@ -223,6 +223,8 @@ public class SchedulingUIController : MonoBehaviour
         if (uiPanel != null)
         {
             uiPanel.SetActive(true);
+            // GRIDLOCK: the first time this window opens, Start hasn't run yet, so the player isn't known.
+            if (playerMovement == null) playerMovement = FindFirstObjectByType<PlayerMovement>();
             if (playerMovement != null) playerMovement.SetControlActive(false);
             UpdateAllVisuals();
         }

@@ -52,3 +52,9 @@ Thumbs.db
 *.p12
 .env
 .env.*
+
+# Left behind when a PlayMode test run is interrupted
+/Assets/InitTestScene*.unity
+/Assets/InitTestScene*.unity.meta
+/Assets/Resources/PerformanceTestRun*
+/*.slnx

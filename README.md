@@ -6,6 +6,9 @@ Operating-systems concepts you can walk into. OS Plays is a Unity VR app for **M
 headsets) where each OS topic is a playable scenario, started from a sci-fi control room. The same app also runs on a
 **desktop** (Linux/Windows, mouse and keyboard) and on **Android phones** (augmented reality: every scene as a model on your table).
 
+**[Play it in your browser](https://anasarfeen123.github.io/os-plays/)**, or
+[download it for Quest and Android](https://github.com/Anasarfeen123/os-plays/releases/latest).
+
 | # | Scenario | What you do |
 |---|---|---|
 | 01 | **Deadlock** | Cars are processes, parking bays are resources. Watch a circular wait form, detect it, break it. |
@@ -15,9 +18,10 @@ headsets) where each OS topic is a playable scenario, started from a sci-fi cont
 
 <p align="center">
   <img src="Docs/Screenshots/hub_01_seated.png" width="49%" alt="Control room">
-  <img src="Docs/Screenshots/lot_01_overview.png" width="49%" alt="Deadlock lot">
+  <img src="Docs/Screenshots/03_deadlock.png" width="49%" alt="A detected deadlock in the car park">
   <img src="Docs/Screenshots/cpu_running_queue.png" width="49%" alt="CPU scheduling lab">
   <img src="Docs/Screenshots/banker_02_safe_grant.png" width="49%" alt="Banker's algorithm">
+  <img src="Docs/Screenshots/memory_01_warehouse.png" width="49%" alt="Memory warehouse">
 </p>
 
 **Contents:** [Install and play](#install-and-play) · [Controls](#controls) · [Menu and settings](#menu-and-settings) ·
@@ -27,7 +31,17 @@ headsets) where each OS topic is a playable scenario, started from a sci-fi cont
 
 ## Install and play
 
-There are two app files (APKs), built from this project (see [Building](#building)):
+### Browser
+
+Open **https://anasarfeen123.github.io/os-plays/** on a computer with a mouse and keyboard. There is nothing to install.
+The controls are the [desktop ones](#desktop-mouse-and-keyboard). In the CPU lab and the warehouse, click once to look
+around with the mouse, and press Esc to get the pointer back.
+
+### Quest and Android
+
+Download the two app files (APKs) from the
+[latest release](https://github.com/Anasarfeen123/os-plays/releases/latest), or build them yourself (see
+[Building](#building)). Release files have the version in their name.
 
 | File | For | Android package |
 |---|---|---|
@@ -284,6 +298,11 @@ Useful places when changing VR behaviour:
 | All scenes | **GRIDLOCK ▸ Build Scenes** | `Assets/Scenes/*.unity` |
 | Android phone (ARCore AR in the lot scenes) | **GRIDLOCK ▸ Build Phone APK** | `Builds/OSPlays-Phone.apk` |
 | Meta Quest | **GRIDLOCK ▸ Build Quest APK** | `Builds/OSPlays-Quest.apk` |
+| Browser | **GRIDLOCK ▸ Build Web** | `Builds/Web/` |
+
+The browser version needs Unity's Web Build Support module. It leaves out the VR and AR rigs, including Meta's hand
+models, whose licence only covers Meta devices. To try it, run `python3 -m http.server -d Builds/Web` and open
+http://localhost:8000. A Web build also changes shared graphics and XR settings, so don't commit those changes.
 
 Rebuild the scenes after changing a builder, then the APKs. **Build the phone APK before the Quest APK:** both rewrite
 the shared Android XR loader settings (ARCore for the phone, OpenXR for the Quest), and the last build leaves them
@@ -296,6 +315,7 @@ UNITY=~/Unity/Hub/Editor/6000.3.25f1/Editor/Unity
 $UNITY -batchmode -quit -projectPath . -executeMethod Gridlock.Editor.GridlockSceneBuilder.Build -logFile -
 $UNITY -batchmode -quit -projectPath . -buildTarget Android -executeMethod Gridlock.Editor.GridlockPhoneSetup.ConfigureAndBuild -logFile -
 $UNITY -batchmode -quit -projectPath . -buildTarget Android -executeMethod Gridlock.Editor.GridlockQuestSetup.ConfigureAndBuild -logFile -
+$UNITY -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod Gridlock.Editor.GridlockWebSetup.ConfigureAndBuild -logFile -
 ```
 
 Then install with `adb install -r Builds/OSPlays-Quest.apk` (see [Install and play](#install-and-play)).
@@ -334,14 +354,16 @@ run `pactl move-sink-input <id> silent`. Remove the sink afterwards with `pactl 
 
 ### Releasing
 
-One command builds both APKs, commits the version, tags it, pushes, and publishes a GitHub Release with the APKs:
+One command builds the browser version and both APKs, commits the version, tags it, pushes, and publishes a GitHub
+Release with all three. It then starts the **Site** workflow, which publishes `Website/` with the new browser version:
 
 ```bash
 Tools/release.sh 0.2.0            # needs the Unity editor closed and gh logged in
 Tools/release.sh 0.2.0 --dry-run  # build only, into Builds/release/
 ```
 
-The version code grows with each release (0.2.0 → 200), so installed copies update in place.
+The version code grows with each release (0.2.0 → 200), so installed copies update in place. That only works if every release is signed with the same key: the APKs use
+the Android debug key of the computer that builds them (`~/.android/debug.keystore`), so keep a backup of it.
 
 ### Working together
 

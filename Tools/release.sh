@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Builds both APKs and publishes a GitHub Release with them attached.
+# Builds the browser version and both APKs, and publishes a GitHub Release with them attached.
 #
 #   Tools/release.sh 0.2.0            build, commit the version, tag v0.2.0, push, create the release
 #   Tools/release.sh 0.2.0 --dry-run  build only (APKs land in Builds/release/), nothing is committed or published
 #
-# Needs: Unity 6000.3.25f1 with Android Build Support (Unity Hub's default path), gh logged in, and the editor closed.
+# Needs: Unity 6000.3.25f1 with Android and Web Build Support (Unity Hub's default path), gh logged in, and the editor closed.
 # Unity plays the scenes' audio while building scenes, so it runs on a silent PulseAudio sink.
 set -euo pipefail
 
@@ -44,11 +44,11 @@ trap cleanup EXIT
 
 # Unity sometimes hangs after a finished build, so each build is stopped once it reports its result.
 build() {
-    local target=$1 log="$LOGS/$1.log"
-    echo "release: building the $target APK (about 5 minutes)…"
+    local target=$1 platform=$2 log="$LOGS/$1.log"
+    echo "release: building $target (about 5 minutes, longer the first time)…"
     rm -f "$log"
     OSPLAYS_VERSION="$VERSION" PULSE_SINK=osplays_release_$$ "$UNITY" -batchmode -nographics -projectPath "$ROOT" \
-        -buildTarget Android -executeMethod "Gridlock.Editor.Gridlock${target}Setup.ConfigureAndBuild" -logFile "$log" &
+        -buildTarget "$platform" -executeMethod "Gridlock.Editor.Gridlock${target}Setup.ConfigureAndBuild" -logFile "$log" &
     local pid=$!
     while kill -0 $pid 2>/dev/null; do
         grep -qE "\[GRIDLOCK\] $target build (Succeeded|Failed)|error CS|BuildFailedException" "$log" 2>/dev/null && break
@@ -59,14 +59,19 @@ build() {
     wait $pid 2>/dev/null || true
     grep -q "\[GRIDLOCK\] $target build Succeeded" "$log" ||
         { grep -E "error CS|BuildFailedException|build Failed" "$log" | head -20 >&2; die "$target build failed (see $log)"; }
-    cp "Builds/OSPlays-$target.apk" "$OUT/OSPlays-$target-$TAG.apk"
 }
 
-build Phone
-build Quest # last: both builds rewrite the shared Android XR loader settings, and the project stays set up for the headset
+build Web WebGL
+rm -f "$OUT/OSPlays-Web-$TAG.zip"
+(cd Builds/Web && zip -qr "$OUT/OSPlays-Web-$TAG.zip" .)
+git checkout -q -- Assets ProjectSettings # the Web build changes shared graphics and XR settings the APKs should not get
+build Phone Android
+cp Builds/OSPlays-Phone.apk "$OUT/OSPlays-Phone-$TAG.apk"
+build Quest Android # last: both builds rewrite the shared Android XR loader settings, and the project stays set up for the headset
+cp Builds/OSPlays-Quest.apk "$OUT/OSPlays-Quest-$TAG.apk"
 
 echo "release: built"
-ls -la "$OUT"/*"$TAG".apk
+ls -la "$OUT"/*"$TAG".*
 if [[ -n "$DRY_RUN" ]]; then
     git checkout -q -- Assets ProjectSettings # what the builds regenerated
     echo "release: dry run, nothing published"
@@ -89,12 +94,15 @@ cat > "$NOTES" <<EOF
 |---|---|
 | \`OSPlays-Quest-$TAG.apk\` | Meta Quest 2 / 3 / Pro (VR) |
 | \`OSPlays-Phone-$TAG.apk\` | Android phones (AR on phones with Google Play Services for AR, touch view otherwise) |
+| \`OSPlays-Web-$TAG.zip\` | The browser version, for hosting it yourself. To play it, open https://anasarfeen123.github.io/os-plays/ |
 
 With USB debugging on: \`adb install -r OSPlays-Quest-$TAG.apk\` (or the phone file). See the README for step-by-step
 instructions, including installing on a phone without a computer.
 
 EOF
 gh release create "$TAG" "$OUT/OSPlays-Quest-$TAG.apk" "$OUT/OSPlays-Phone-$TAG.apk" \
+    "$OUT/OSPlays-Web-$TAG.zip" \
     --title "OS Plays $TAG" --notes-file "$NOTES" --generate-notes
 rm -f "$NOTES"
+gh workflow run site.yml --ref main || echo "release: start the Site workflow on GitHub by hand to update the website"
 echo "release: published $(gh release view "$TAG" --json url -q .url)"

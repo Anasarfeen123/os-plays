@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Play OS Plays</title>
+<link rel="icon" href="icon.png">
+<style>
+html,body{margin:0;height:100%;background:#05060b;color:#eaf6f8;font:16px/1.5 system-ui,sans-serif;overflow:hidden}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
+#cover{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:1rem;padding:1.5rem;text-align:center;background:#05060b}
+#cover img{width:min(280px,60vw);height:auto}
+#cover p{margin:0;max-width:30rem}
+#bar{width:min(320px,70vw);height:10px;border-radius:5px;background:#17303a;overflow:hidden}
+#fill{height:100%;width:0;background:#4fe3e6}
+#cover a,#cover button{font:inherit;color:#4fe3e6}
+.go{padding:.7rem 1.4rem;border:0;border-radius:8px;background:#f5c518;color:#141005!important;font-weight:600!important;cursor:pointer}
+#look{position:fixed;left:50%;bottom:12%;transform:translateX(-50%);margin:0;padding:.6rem 1.1rem;border-radius:8px;background:rgba(5,6,11,.85);border:2px solid #4fe3e6;pointer-events:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="-1" aria-label="OS Plays game"></canvas>
+<p id="look" hidden>Click to look around with the mouse</p>
+<div id="cover">
+  <img src="logo.webp" alt="OS Plays" width="560" height="560">
+  <p id="note" role="status">Loading the control room…</p>
+  <div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+  <button class="go" id="go" type="button" hidden>Load it anyway</button>
+  <p><a href="../">Back to the website</a></p>
+</div>
+<script>
+const $=id=>document.getElementById(id), touch=matchMedia("(pointer:coarse)").matches&&!matchMedia("(any-pointer:fine)").matches;
+function fail(text){$("cover").hidden=false;$("bar").hidden=true;$("go").hidden=true;$("note").textContent=text}
+function start(){
+  $("go").hidden=true;$("bar").hidden=false;$("note").textContent="Loading the control room…";
+  const s=document.createElement("script");s.src="Build/{{{ LOADER_FILENAME }}}";
+  s.onerror=()=>fail("The game didn't load. Check your connection and refresh the page.");
+  s.onload=()=>createUnityInstance($("game"),{
+    dataUrl:"Build/{{{ DATA_FILENAME }}}",frameworkUrl:"Build/{{{ FRAMEWORK_FILENAME }}}",codeUrl:"Build/{{{ CODE_FILENAME }}}",
+    streamingAssetsUrl:"StreamingAssets",companyName:{{{ JSON.stringify(COMPANY_NAME) }}},productName:{{{ JSON.stringify(PRODUCT_NAME) }}},productVersion:{{{ JSON.stringify(PRODUCT_VERSION) }}},
+    devicePixelRatio:Math.min(devicePixelRatio||1,1.5),
+    showBanner:(m,type)=>{console.warn(m);if(type==="error")fail("The game stopped working. Refresh the page to start again.")}
+  },p=>{const n=Math.round(p*100);$("fill").style.width=n+"%";$("bar").setAttribute("aria-valuenow",n)})
+  .then(u=>{window.game=u;$("cover").hidden=true;$("game").focus()})
+  .catch(e=>{console.error(e);fail("The game couldn't start on this device. It may be short of memory. Close other tabs and try again, or use a computer.")});
+  document.body.append(s);
+}
+$("game").addEventListener("contextmenu",e=>e.preventDefault());
+if(!document.createElement("canvas").getContext("webgl2")) fail("This browser can't show the game's 3D graphics (WebGL 2). Try an up-to-date Chrome, Edge or Firefox on a computer.");
+else if(touch){$("bar").hidden=true;$("go").hidden=false;$("note").textContent="This version is made for a computer with a mouse and keyboard. On a phone it's a big download and may not start. For Android, the phone app works better."}
+else start();
+</script>
+</body>
+</html>

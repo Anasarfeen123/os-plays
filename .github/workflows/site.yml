@@ -1,0 +1,48 @@
+name: Site
+
+# Publishes Website/ with the browser version of the game at /play.
+# The game comes from the newest release (Tools/release.sh starts this workflow), so no build is kept in the repository.
+on:
+  push:
+    branches: [main]
+    paths: [Website/**, .github/workflows/site.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add the game from the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --pattern 'OSPlays-Web-*.zip' --output web.zip
+          unzip -q web.zip -d Website/play
+          test -f Website/play/index.html
+          size=$(( ($(du -sb Website/play | cut -f1) + 500000) / 1000000 ))
+          tag=$(gh release view --json tagName --jq .tagName)
+          sed -i "s/@@SIZE@@/$size/" Website/index.html
+          for app in Quest Phone; do
+            sed -i "s#data-file=\"$app\" href=\"[^\"]*\"#href=\"https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/OSPlays-$app-$tag.apk\"#" Website/index.html
+          done
+          ! grep -nE '@@|data-file' Website/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: Website
+  publish:
+    needs: prepare
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

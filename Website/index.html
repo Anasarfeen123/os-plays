@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OS Plays: operating systems you can walk into</title>
+<meta name="description" content="Break a deadlock in a car park, run a CPU's queue and swap pages in a warehouse. Free, in your browser, on Meta Quest or on an Android phone.">
+<meta property="og:title" content="OS Plays">
+<meta property="og:description" content="Operating systems you can walk into. Play in your browser, in VR or on your table.">
+<meta property="og:image" content="https://anasarfeen123.github.io/os-plays/img/hub.webp">
+<meta name="theme-color" content="#05060b">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="saira.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top"><img src="logo.webp" alt="" width="52" height="52">OS Plays</a>
+  <nav><a href="#rooms">Scenarios</a><a href="#get">Get it</a><a href="https://github.com/Anasarfeen123/os-plays">Code</a></nav>
+</header>
+<main id="top">
+  <section class="hero">
+    <div class="screen"><img src="img/hub.webp" width="1600" height="900" alt="The control room: a desk facing a large holographic screen where you choose a scenario" fetchpriority="high"></div>
+    <div class="pitch">
+      <h1>Operating systems you can walk into</h1>
+      <p>Processes are cars. Pages are boxes. The CPU is a machine with a queue in front of it. Move them yourself and see why deadlock, scheduling and paging work the way they do.</p>
+      <p class="actions"><a class="go" href="play/">Play in your browser</a><a class="alt" href="#get">Get it for Quest or Android</a></p>
+      <p class="small">Free. The browser version needs a computer with a mouse and keyboard, and downloads about @@SIZE@@ MB.</p>
+    </div>
+  </section>
+
+  <section id="rooms">
+    <h2>Four things to get your hands on</h2>
+    <article class="room">
+      <img src="img/deadlock.webp" width="1600" height="900" loading="lazy" alt="A car park seen from above, with cars waiting on each other and a board that says deadlock detected">
+      <div><h3>Deadlock</h3><p>Four cars each hold a parking bay and want one that's taken. Watch the circle form, find who is waiting for whom, then tow one car to break it.</p></div>
+    </article>
+    <article class="room">
+      <img src="img/banker.webp" width="1600" height="900" loading="lazy" alt="The car park with a side panel showing each fleet's bays and buttons to grant or deny a request">
+      <div><h3>Banker's algorithm</h3><p>Now you run the car park. Grant or deny each request so that every fleet can still finish. Get it wrong and the board shows you why.</p></div>
+    </article>
+    <article class="room">
+      <img src="img/cpu.webp" width="1600" height="900" loading="lazy" alt="A dark lab with four labelled desks and coloured processes queueing for a glowing CPU core">
+      <div><h3>CPU scheduling</h3><p>Send the same processes through first come first served, shortest remaining time, priority and round robin. The timeline on the wall shows what each choice costs.</p></div>
+    </article>
+    <article class="room">
+      <img src="img/memory.webp" width="1600" height="900" loading="lazy" alt="A warehouse where numbered boxes sit on a rack of pallets">
+      <div><h3>Memory management</h3><p>The rack is full and another box has arrived. Carry it to the pallet that FIFO, LRU or Optimal would choose, and learn which page has to go.</p></div>
+    </article>
+    <p class="after">Every scenario has a spoken tour with subtitles and a short quiz.</p>
+  </section>
+
+  <section id="get">
+    <h2>Three ways to play</h2>
+    <div class="ways">
+      <div class="way"><h3>Browser</h3><p>Mouse and keyboard, nothing to install. Works best in an up-to-date Chrome, Edge or Firefox.</p><a class="go" href="play/">Play now</a></div>
+      <div class="way"><h3>Meta Quest</h3><p>Full VR with controllers or just your hands. For Quest 2, 3, 3S and Pro.</p><a class="go" data-file="Quest" href="https://github.com/Anasarfeen123/os-plays/releases/latest">Download for Quest</a>
+        <details><summary>How to install it</summary><ol><li>Turn on developer mode in the Meta Horizon phone app.</li><li>Connect the headset to a computer with a USB cable, and accept the prompt in the headset.</li><li>Install <a href="https://developer.android.com/tools/releases/platform-tools">Android platform tools</a>, then run <code>adb install -r</code> followed by the file's name.</li><li>In the headset, open <b>Library</b>, choose <b>Unknown Sources</b>, then <b>OS Plays</b>.</li></ol></details></div>
+      <div class="way"><h3>Android phone</h3><p>Stand each scene on your table in augmented reality. For Android 10 or newer. Phones without AR get a touch version.</p><a class="go" data-file="Phone" href="https://github.com/Anasarfeen123/os-plays/releases/latest">Download for Android</a>
+        <details><summary>How to install it</summary><ol><li>Open the downloaded file on your phone.</li><li>If Android asks, allow installs from your browser or files app. It warns you because the app isn't from the Play Store.</li><li>Open <b>OS Plays</b> and point the camera at a table.</li></ol></details></div>
+    </div>
+  </section>
+</main>
+<footer><p>Made by Anas Arfeen and the OS Plays team. The code is open source under the <a href="https://github.com/Anasarfeen123/os-plays/blob/main/LICENSE">MIT licence</a>. Many of the models are by <a href="https://kenney.nl">Kenney</a>. <a href="https://github.com/Anasarfeen123/os-plays/blob/main/Docs/CREDITS.md">All credits</a></p></footer>
+</body>
+</html>

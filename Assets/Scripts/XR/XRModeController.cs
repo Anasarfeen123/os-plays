@@ -61,7 +61,7 @@ namespace Gridlock.XR
             Current = this;
             ScenePlacement.Ready = !phoneAR;
 
-            xrOrigin.SetActive(XRActive);
+            if (xrOrigin != null) xrOrigin.SetActive(XRActive); // browser builds have no headset rig
             desktopRig.SetActive(!XRActive);
             if (phoneAR) ARStage.PrepareRig(arRig);
             if (arRig != null) arRig.SetActive(phoneAR);

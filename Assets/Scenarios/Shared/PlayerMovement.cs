@@ -44,11 +44,82 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        bool canLook = WebPointer();
+#else
+        const bool canLook = true;
+#endif
         if (!controlActive) return;
 
-        Look();
+        if (canLook) Look();
         Move();
     }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+    // GRIDLOCK: in a browser the page, not the game, decides who has the mouse. It is only captured on a click, Esc always
+    // releases it (often without telling the game), and the first movement after a capture can be a jump across the screen.
+    [System.Runtime.InteropServices.DllImport("__Internal")] static extern int OSPlaysPointerLocked();
+    [System.Runtime.InteropServices.DllImport("__Internal")] static extern void OSPlaysLookHint(int show);
+    const int SettleFrames = 4;
+    const float CaptureTimeout = 1f; // seconds the browser gets to answer a capture request
+    float captureAskedAt = float.NegativeInfinity;
+    bool pointerWasLocked;
+    int hintShown = -1, lockedFrames;
+
+    /// <summary>Keeps the mouse capture and the pause menu in step with the browser; true when the mouse may turn the view.</summary>
+    bool WebPointer()
+    {
+        WebGLInput.stickyCursorLock = false;
+        bool locked = OSPlaysPointerLocked() != 0;
+        lockedFrames = locked ? lockedFrames + 1 : 0;
+        if (pointerWasLocked && !locked && controlActive)
+        {
+            var menu = Gridlock.UI.SystemMenu.Instance; // the player pressed Esc: open the menu, as on the desktop
+            if (menu != null && !menu.IsOpen) menu.Open();
+        }
+        else if (controlActive && !locked)
+        {
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && !OverScreenButton(Mouse.current.position.ReadValue()))
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.lockState = CursorLockMode.Locked;
+                captureAskedAt = Time.unscaledTime;
+            }
+            else if (Cursor.lockState == CursorLockMode.Locked && Time.unscaledTime - captureAskedAt > CaptureTimeout)
+            {
+                // Asked for but never given: hand the pointer back, so the tour and menu buttons can be clicked.
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+        }
+        pointerWasLocked = locked;
+
+        int hint = controlActive && !locked && Time.timeScale > 0f && !Application.isMobilePlatform ? 1 : 0;
+        if (hint != hintShown) OSPlaysLookHint(hintShown = hint);
+        return lockedFrames > SettleFrames;
+    }
+
+    readonly System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult> hits = new();
+
+    /// <summary>Is a tour or menu button under the pointer? The crosshair and signs in the room don't count.</summary>
+    bool OverScreenButton(Vector2 point)
+    {
+        var events = UnityEngine.EventSystems.EventSystem.current;
+        if (events == null) return false;
+        hits.Clear();
+        events.RaycastAll(new UnityEngine.EventSystems.PointerEventData(events) { position = point }, hits);
+        foreach (var hit in hits)
+        {
+            var button = hit.gameObject.GetComponentInParent<UnityEngine.UI.Selectable>();
+            if (button == null) continue;
+            var canvas = button.GetComponentInParent<Canvas>();
+            if (canvas != null && canvas.rootCanvas.renderMode != RenderMode.WorldSpace) return true;
+        }
+        return false;
+    }
+
+    void OnDestroy() => OSPlaysLookHint(0);
+#endif
 
     public void SetControlActive(bool active)
     {
@@ -76,7 +147,12 @@ public class PlayerMovement : MonoBehaviour
         if (Mouse.current != null)
         {
             // GRIDLOCK: the menu's LOOK SPEED and INVERT LOOK.
-            Vector2 delta = Mouse.current.delta.ReadValue() * (lookSensitivity * 0.1f * Gridlock.Core.GameSettings.LookMultiplier);
+            Vector2 moved = Mouse.current.delta.ReadValue();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // GRIDLOCK: browsers sometimes report one false jump across the screen while the mouse is captured.
+            if (moved.magnitude > Screen.width * 0.25f) moved = Vector2.zero;
+#endif
+            Vector2 delta = moved * (lookSensitivity * 0.1f * Gridlock.Core.GameSettings.LookMultiplier);
             delta.y *= Gridlock.Core.GameSettings.LookInvert;
             mouseX = delta.x;
             mouseY = delta.y;
